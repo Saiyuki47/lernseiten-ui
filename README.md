@@ -22,7 +22,11 @@ Komponenten, Hooks, Typen **und** das Basis-CSS.
 - **`Moodle`** – Datei-Browser (Suche, Unter-Tabs, Inline-Vorschau für
   PDF/Bild/Video/Text/Office). Baum-Prop aus `scripts/generate-dateien.mjs`.
 - **`GlobalSearch`** – Overlay-Suche (Strg/Cmd-K), lädt den Index lazy via
-  `loadIndex`.
+  `loadIndex`. Ein Treffer öffnet seinen `tab`; mit dem optionalen Feld
+  `detail` (Hash-Teil hinter dem Tab, z. B. `restklassen-zn`, `begriffe` oder
+  `blatt5/3`) springt die Suche direkt zur Stelle: Sie setzt `#<tab>/<detail>`,
+  und `Referenz`, `useHashSubTab` bzw. `useTaskDeepLink` scrollen dorthin bzw.
+  wählen den Untertab. Ohne `detail` bleibt alles wie bisher.
 - **`Header`**, **`SiteNav`**, **`Tabs`**, **`OffeneAufgaben`**, **`MathText`**
   (Markdown-lite + KaTeX).
 
@@ -32,6 +36,12 @@ Komponenten, Hooks, Typen **und** das Basis-CSS.
 sowie die Typen `QuizFrage`, `FlashCard`, `SearchItem`, `ReferenzKarte`,
 `TabDef`, `DateiFile`/`DateiFolder`/`DateiTyp` u. a. Siehe `src/index.ts` für
 die vollständige Export-Liste.
+
+`useTaskDeepLink(blattId)` springt zur im Hash genannten Aufgabe
+(`#uebung/<blatt>/<aufgabe>`): beim Laden, beim Blattwechsel und bei späteren
+Hash-Änderungen (Suche, Zurück-Taste) – aber nur, wenn der Hash genau das
+gewählte Blatt nennt. Ein anderes Blatt wählt die App selbst: Sie liest den
+Hash beim Mounten und reagiert, falls gewünscht, auf `hashchange`.
 
 ## Verwendung
 

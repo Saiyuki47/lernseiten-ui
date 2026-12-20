@@ -87,7 +87,11 @@ function ReadmeNote({ file }: { file: DateiFile }) {
 function FilePreview({ file, baseUrl }: { file: DateiFile; baseUrl: string }) {
   const url = fileUrl(baseUrl, file.path)
   if (file.typ === 'pdf') {
-    return <iframe className="dz-pdf" src={url} title={file.name} sandbox="allow-same-origin allow-popups allow-downloads" />
+    // Bewusst ohne `sandbox`: Chrome und Edge zeigen PDFs in einem sandboxed
+    // iframe gar nicht an (die Vorschau bliebe leer). Die Datei kommt immer aus
+    // dem public/-Ordner der eigenen Seite (gleiche Origin) – kein fremder Inhalt.
+    // eslint-disable-next-line react-doctor/iframe-missing-sandbox -- eigene PDF-Datei; mit sandbox blockiert Chromium den PDF-Viewer
+    return <iframe className="dz-pdf" src={url} title={file.name} />
   }
   if (file.typ === 'image') {
     return (

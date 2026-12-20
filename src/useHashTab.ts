@@ -107,23 +107,38 @@ export function setHashDetail(blatt?: string, aufgabe?: string, tab?: string): v
   if (window.location.hash !== next) history.replaceState(null, '', next)
 }
 
-// Deep-Linking für Aufgabenlisten: scrollt beim Laden zur in der URL genannten
-// Aufgabe und schreibt laufend die oben sichtbare Aufgabe in den Hash.
+// Deep-Linking für Aufgabenlisten: scrollt zur in der URL genannten Aufgabe und
+// schreibt laufend die oben sichtbare Aufgabe in den Hash.
 // `blattId` = aktuell gewähltes Blatt. Rückgabe: ref für den Aufgaben-Container;
 // jede Aufgaben-Karte braucht das Attribut `data-aufgabe="<nr>"`.
 export function useTaskDeepLink<E extends HTMLElement = HTMLDivElement>(blattId: string, tab = 'uebung') {
   const ref = useRef<E>(null)
 
-  // Nur beim ersten Mount: zur in der URL genannten Aufgabe springen.
+  // Zur im Hash genannten Aufgabe springen: beim Laden, beim Blattwechsel (z. B.
+  // wenn die App nach einem Sprung aus der Suche das Blatt wechselt) und bei
+  // späteren Hash-Änderungen (Suche, Zurück-Taste), solange der Hash GENAU dieses
+  // Blatt nennt – eine gleichnamige Aufgabe auf einem anderen Blatt ist nicht gemeint.
   useEffect(() => {
-    const d = getHashDetail()
-    const root = ref.current
-    if (!d.aufgabe || !root) return
-    const el = [...root.querySelectorAll<HTMLElement>('[data-aufgabe]')].find(
-      c => c.dataset.aufgabe === d.aufgabe,
-    )
-    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }))
-  }, [])
+    let raf = 0
+    const springe = () => {
+      const d = getHashDetail()
+      const root = ref.current
+      if (!d.aufgabe || !root) return
+      if ((d.tab && d.tab !== tab) || d.blatt !== blattId) return
+      const el = [...root.querySelectorAll<HTMLElement>('[data-aufgabe]')].find(
+        c => c.dataset.aufgabe === d.aufgabe,
+      )
+      if (!el) return
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }))
+    }
+    springe()
+    window.addEventListener('hashchange', springe)
+    return () => {
+      window.removeEventListener('hashchange', springe)
+      cancelAnimationFrame(raf)
+    }
+  }, [blattId, tab])
 
   // Oben sichtbare Aufgabe laufend in den Hash schreiben (Neu-Beobachtung je Blatt).
   useEffect(() => {

@@ -14,6 +14,12 @@ export interface SearchItem {
   snippet?: string
   tab: string // Ziel-Tab (an onNavigate übergeben)
   keywords?: string
+  /** Optional: genaue Stelle im Tab = der Hash-Teil hinter dem Tab, Segmente
+   *  mit „/" getrennt, z. B. eine Referenz-Karten-ID (`restklassen-zn`), ein
+   *  Untertab (`begriffe`) oder Blatt + Aufgabe (`blatt5/3`). Die Suche setzt
+   *  dann `#<tab>/<detail>`; die Ziel-Komponente (Referenz, useHashSubTab,
+   *  useTaskDeepLink) springt dorthin. Ohne `detail` öffnet sie nur den Tab. */
+  detail?: string
 }
 
 const backdrop: CSSProperties = {
@@ -69,7 +75,8 @@ const resultStyle = (active: boolean): CSSProperties => ({
 
 // ---------------------------------------------------------------------------
 // Globale Suche: Trigger-Button + Overlay. Öffnet per Klick oder Strg/Cmd-K,
-// Pfeiltasten wählen, Enter springt zum Treffer-Tab, Esc schließt.
+// Pfeiltasten wählen, Enter springt zum Treffer (Tab bzw. mit `detail` genau
+// zur Stelle im Tab), Esc schließt.
 // ---------------------------------------------------------------------------
 const EMPTY: SearchItem[] = []
 
@@ -141,6 +148,21 @@ export function GlobalSearch({
   }, [query, data])
 
   const go = (it: SearchItem) => {
+    if (it.detail) {
+      // Den vollen Hash (#<tab>/<detail>) in EINEM Schritt und VOR dem Tab-
+      // Wechsel setzen: Eine frisch gemountete Ziel-Komponente liest das Ziel
+      // dann schon beim Mounten, eine bereits offene reagiert auf hashchange.
+      // onNavigate (useHashTab) findet den Tab danach schon im Hash und
+      // überschreibt das Detail nicht. Ein Eintrag im Verlauf → Zurück geht.
+      const ziel = '#' + [it.tab, ...it.detail.split('/')].map(encodeURIComponent).join('/')
+      if (window.location.hash === ziel) {
+        // Gleiches Ziel erneut gewählt (z. B. nach dem Wegscrollen): Der Browser
+        // feuert dann kein hashchange – selbst auslösen, damit erneut gesprungen wird.
+        window.dispatchEvent(new HashChangeEvent('hashchange'))
+      } else {
+        window.location.hash = ziel
+      }
+    }
     onNavigate(it.tab)
     setOpen(false)
   }
@@ -188,7 +210,7 @@ export function GlobalSearch({
                 results.map((it, i) => (
                   <button
                     type="button"
-                    key={`${it.tab}|${it.label}|${it.snippet ?? ''}`}
+                    key={`${it.tab}|${it.detail ?? ''}|${it.label}|${it.snippet ?? ''}`}
                     onClick={() => go(it)}
                     onMouseEnter={() => setSel(i)}
                     style={resultStyle(i === sel)}
