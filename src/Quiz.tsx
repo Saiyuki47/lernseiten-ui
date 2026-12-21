@@ -13,6 +13,7 @@ import { WahrFalschQuestion } from './quiz/WahrFalschQuestion'
 import { BeschriftungQuestion } from './quiz/BeschriftungQuestion'
 import { shuffleIndices } from './quiz/shuffle'
 import { useEnterKey } from './useNumberKeys'
+import { getHashDetail } from './useHashTab'
 
 // ---------------------------------------------------------------------------
 // Quiz-Hauptkomponente. Die Fragen kommen als Prop (`fragen`), damit die Engine
@@ -41,7 +42,10 @@ function quelleText(f: QuizFrage): string {
 
 export function Quiz({ fragen }: { fragen: QuizFrage[] }) {
   const { wrongIds, markAnswer } = useWrongTracker()
-  const [filter, setFilter] = useState<string>('alle')
+  // „#quiz/falsche" (z. B. „Fehler üben" im Lernstand) startet direkt mit den falschen Fragen.
+  const [filter, setFilter] = useState<string>(() =>
+    getHashDetail().blatt === 'falsche' && fragen.some(f => wrongIds.has(f.frage)) ? 'falsche' : 'alle',
+  )
   const [includeExtra, setIncludeExtra] = useState(true)
 
   // Distinkte Übungsblatt-Gruppen in Datenreihenfolge.
@@ -110,7 +114,7 @@ export function Quiz({ fragen }: { fragen: QuizFrage[] }) {
             className={`filter-btn${filter === 'falsche' ? ' on' : ''}`}
             onClick={() => setFilter('falsche')}
           >
-            🔁 Nur falsche ({falscheAnzahl})
+            Nur falsche ({falscheAnzahl})
           </button>
         )}
       </div>

@@ -33,23 +33,22 @@ const backdrop: CSSProperties = {
   zIndex: 1000,
 }
 const panel: CSSProperties = {
-  width: 'min(560px, 92vw)',
+  width: 'min(600px, 92vw)',
   background: 'var(--bg2, #1e1e1e)',
   color: 'var(--text, #eee)',
   border: '1px solid var(--border, rgba(128,128,128,0.3))',
-  borderRadius: 12,
-  padding: 12,
-  boxShadow: '0 12px 40px rgba(0,0,0,0.45)',
+  borderRadius: 16,
+  padding: 14,
+  boxShadow: '0 16px 48px rgba(0,0,0,0.35)',
 }
 const inputStyle: CSSProperties = {
   width: '100%',
-  padding: '10px 12px',
-  fontSize: '1rem',
-  borderRadius: 8,
-  border: '1px solid var(--border, rgba(128,128,128,0.3))',
+  padding: '12px 14px',
+  font: '400 17px var(--font-sans, sans-serif)',
+  borderRadius: 12,
+  border: '1px solid var(--border2, rgba(128,128,128,0.4))',
   background: 'var(--bg, #111)',
   color: 'var(--text, #eee)',
-  outline: 'none',
   boxSizing: 'border-box',
 }
 const tabBadge: CSSProperties = {
@@ -183,8 +182,19 @@ export function GlobalSearch({
 
   return (
     <>
-      <button type="button" className="filter-btn" onClick={() => { ensureIndex(); setOpen(true) }} aria-label="Suche öffnen">
-        🔍 Suche
+      <button
+        type="button"
+        className="kopf-btn"
+        onClick={() => { ensureIndex(); setOpen(true) }}
+        aria-label="Suche öffnen"
+        aria-keyshortcuts="Control+K"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <span className="kopf-btn-text">Suche</span>
+        <kbd className="taste">Strg K</kbd>
       </button>
       {open && (
         <div style={backdrop} onClick={() => setOpen(false)} role="presentation">

@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, type CSSProperties, type ReactNode } from 'react'
 import { useNumberKeys, useEnterKey } from './useNumberKeys'
+import { buildQueue, cardId, readStore, todayDay, writeStore, type Sched, type Sm2Store } from './karteikartenStand'
 
 // Eine Karteikarte – Inhalt kommt aus der jeweiligen Lernseite (front/back als Text).
 export interface FlashCard {
@@ -7,40 +8,6 @@ export interface FlashCard {
   front: string
   back: string
   tag?: string
-}
-
-interface Sched {
-  ef: number // Easiness-Faktor
-  rep: number // Anzahl erfolgreicher Wiederholungen in Folge
-  interval: number // Tage bis zur nächsten Fälligkeit
-  due: number // fällig ab (Epochentag)
-}
-type Sm2Store = Record<string, Sched>
-
-const DAY = 86400000
-const todayDay = () => Math.floor(Date.now() / DAY)
-
-// Pro Lernseite getrennt (wie die übrigen Tracker).
-const storeKey = () => `flashcards:${(typeof document !== 'undefined' && document.title) || 'default'}`
-
-function readStore(): Sm2Store {
-  try {
-    const raw = localStorage.getItem(storeKey())
-    if (raw) {
-      const o = JSON.parse(raw)
-      if (o && typeof o === 'object' && !Array.isArray(o)) return o as Sm2Store
-    }
-  } catch {
-    /* ignorieren */
-  }
-  return {}
-}
-function writeStore(s: Sm2Store) {
-  try {
-    localStorage.setItem(storeKey(), JSON.stringify(s))
-  } catch {
-    /* ignorieren */
-  }
 }
 
 // SM-2 (SuperMemo 2): quality 0..5; < 3 = nicht gewusst → Wiederholung zurücksetzen.
@@ -61,18 +28,6 @@ function sm2(prev: Sched | undefined, q: number): Sched {
   return { ef, rep, interval, due: todayDay() + interval }
 }
 
-const cardId = (c: FlashCard): string => c.id ?? c.front
-
-function buildQueue(cards: FlashCard[], store: Sm2Store, all: boolean): string[] {
-  if (all) return cards.map(cardId)
-  const t = todayDay()
-  const due: string[] = []
-  for (const c of cards) {
-    const s = store[cardId(c)]
-    if (!s || s.due <= t) due.push(cardId(c))
-  }
-  return due
-}
 
 const RATINGS: { q: number; label: string }[] = [
   { q: 0, label: '✗ Nochmal' },

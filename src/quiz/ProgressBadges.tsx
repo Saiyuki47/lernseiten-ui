@@ -5,8 +5,8 @@ export function ProgressBadges({ streak, today, yesterday }: { streak: number; t
   return (
     <div className="quiz-stats">
       <span className="quiz-stat">
-        <span className="quiz-stat-num">🔥 {streak}</span>
-        <span className="quiz-stat-label">Tage-Streak</span>
+        <span className="quiz-stat-num">{streak}</span>
+        <span className="quiz-stat-label">Tage am Stück</span>
       </span>
       <span className="quiz-stat">
         <span className="quiz-stat-num">{today}</span>

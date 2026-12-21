@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { menueSeiten, siteWechselUrl } from './siteList'
 import { getHashDetail } from './useHashTab'
 
-// Fächer-Navigation als Dropdown: ein Button „Lernfächer ▾" öffnet ein Menü mit
+// Fächer-Navigation als Dropdown: ein Button „Lernfächer" öffnet ein Menü mit
 // allen Lernseiten. Navigation erfolgt im SELBEN Tab (gleicher Origin → fühlt
 // sich wie eine App an, Fortschritt bleibt erhalten). Der aktuell offene Tab
 // (erstes Hash-Segment) wird auf die Zielseite mitgenommen, sofern sie einen
 // entsprechenden Tab hat – Details wie Blatt/Aufgabe bewusst nicht. `current`
-// = aktuelle Seite (wird markiert, nicht verlinkt). Eigenständige Seiten (siteList.ts)
-// tauchen nur im eigenen Menü auf. CSS selbst injiziert.
+// = aktuelle Seite (wird markiert, nicht verlinkt). Jede Seite trägt ihre
+// Fachfarbe als kleine Marke (data-fach → --fach). Eigenständige Seiten
+// (siteList.ts) tauchen nur im eigenen Menü auf. CSS selbst injiziert.
 export function SiteNav({ current }: { current?: string }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -43,17 +44,25 @@ export function SiteNav({ current }: { current?: string }) {
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
       >
-        <span aria-hidden="true">📚</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5Z" />
+          <path d="M12 6v13.5" />
+        </svg>
         Lernfächer
-        <span className={`site-nav-caret${open ? ' open' : ''}`} aria-hidden="true">▾</span>
+        <svg className={`site-nav-caret${open ? ' open' : ''}`} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
       </button>
       {open && (
         <div className="site-nav-menu" role="menu">
           {menueSeiten(current).map(s =>
             s.key === current ? (
               <span key={s.key} className="site-nav-item current" role="menuitem" aria-current="page">
-                <span>{s.label}</span>
-                <span className="site-nav-check" aria-hidden="true">✓</span>
+                <span className="site-nav-mark" data-fach={s.key} aria-hidden="true" />
+                <span className="site-nav-label">{s.label}</span>
+                <svg className="site-nav-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" />
+                </svg>
               </span>
             ) : (
               <a
@@ -63,7 +72,8 @@ export function SiteNav({ current }: { current?: string }) {
                 className="site-nav-item"
                 onClick={() => setOpen(false)}
               >
-                <span>{s.label}</span>
+                <span className="site-nav-mark" data-fach={s.key} aria-hidden="true" />
+                <span className="site-nav-label">{s.label}</span>
               </a>
             ),
           )}
@@ -75,15 +85,17 @@ export function SiteNav({ current }: { current?: string }) {
 
 const SITE_NAV_CSS = `
 .site-nav{position:relative;display:inline-block}
-.site-nav-btn{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:500;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--border,rgba(128,128,128,.3));background:var(--bg2,transparent);color:var(--text,inherit);cursor:pointer;line-height:1.3}
-.site-nav-btn:hover{border-color:var(--blue,#4d9fff);color:var(--blue,#4d9fff)}
-.site-nav-caret{font-size:.7rem;transition:transform .15s}
+.site-nav-btn{display:inline-flex;align-items:center;gap:8px;padding:0 14px}
+.site-nav-caret{transition:transform .15s}
 .site-nav-caret.open{transform:rotate(180deg)}
-.site-nav-menu{position:absolute;top:calc(100% + .4rem);left:0;z-index:60;min-width:230px;display:flex;flex-direction:column;gap:.1rem;padding:.35rem;border-radius:10px;border:1px solid var(--border,rgba(128,128,128,.25));background:var(--bg2,#1b1f24);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.site-nav-item{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.45rem .6rem;border-radius:7px;font-size:.85rem;color:var(--text,inherit);text-decoration:none}
+.site-nav-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:60;min-width:270px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:14px;border:1px solid var(--border,rgba(128,128,128,.25));background:var(--bg2,#1b1f24);box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.site-nav-item{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 12px;border-radius:10px;font:400 15px var(--font-sans,sans-serif);color:var(--text,inherit);text-decoration:none}
 a.site-nav-item:hover{background:var(--bg3,rgba(128,128,128,.14))}
-.site-nav-item.current{color:var(--blue,#4d9fff);font-weight:600;cursor:default}
-.site-nav-check{color:var(--blue,#4d9fff)}
+a.site-nav-item:focus-visible{outline:2px solid var(--accent,#3d6b5b);outline-offset:-2px}
+.site-nav-item.current{font-weight:700;cursor:default;background:var(--bg3,rgba(128,128,128,.14))}
+.site-nav-label{flex:1}
+.site-nav-mark{flex:none;width:12px;height:12px;border-radius:4px;background:var(--fach,var(--accent,#3d6b5b))}
+.site-nav-check{color:var(--accent,#3d6b5b)}
 `
 
 function injectCss() {

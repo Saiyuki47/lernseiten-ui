@@ -1,5 +1,3 @@
-import type { CSSProperties } from 'react'
-
 // Ein noch nicht als „verstanden" markierter Eintrag. Granularität bestimmt die
 // App (Mathe: pro Teilaufgabe, andere: pro Aufgabe) – hier nur generisch gelistet.
 export interface OffenItem {
@@ -8,41 +6,14 @@ export interface OffenItem {
   blattId: string
   /** Überschrift der Blatt-Gruppe, z. B. „Blatt 3 — Mengen". */
   blattLabel: string
-  /** Sprungziel (entspricht dem data-aufgabe-Attribut der Aufgaben-Karte). */
+  /** Sprungziel (Aufgaben-Nummer im Blatt, Hash-Segment). */
   aufgabeNr: string
   /** Zeilen-Text, z. B. „Aufgabe 3 (a)" oder „Aufgabe 3". */
   label: string
 }
 
-const groupStyle: CSSProperties = { marginBottom: '1rem' }
-const titleStyle: CSSProperties = { margin: '0 0 0.6rem', fontSize: '1rem' }
-const ulStyle: CSSProperties = { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.4rem' }
-const liStyle: CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '0.75rem',
-  flexWrap: 'wrap',
-  padding: '0.5rem 0.7rem',
-  border: '1px solid var(--border, rgba(128,128,128,0.3))',
-  borderRadius: 8,
-}
-const labelStyle: CSSProperties = { fontSize: '0.92rem' }
-const goStyle: CSSProperties = {
-  flexShrink: 0,
-  fontSize: '0.82rem',
-  fontWeight: 600,
-  padding: '0.25rem 0.7rem',
-  borderRadius: 999,
-  border: '1px solid var(--blue, #2563eb)',
-  background: 'transparent',
-  color: 'var(--blue, #2563eb)',
-  cursor: 'pointer',
-}
-const emptyStyle: CSSProperties = { textAlign: 'center', padding: '1.5rem 1rem' }
-
 // Liste aller noch offenen (nicht verstandenen) Einträge, nach Blatt gruppiert.
-// Jeder Eintrag hat einen Link, der über `onGo` zum Blatt + zur Aufgabe zurückführt.
+// Jeder Eintrag führt über `onGo` zum Blatt + zur Aufgabe in der Fokus-Ansicht.
 export function OffeneAufgaben({
   items,
   onGo,
@@ -52,8 +23,9 @@ export function OffeneAufgaben({
 }) {
   if (items.length === 0) {
     return (
-      <div className="card" style={emptyStyle}>
-        🎉 Alles als verstanden markiert! Sobald du eine Aufgabe wieder „offen" lässt, taucht sie hier auf.
+      <div className="card offen-leer">
+        <p className="offen-leer-titel">Alles als verstanden markiert.</p>
+        <p>Sobald du eine Aufgabe wieder offen lässt, taucht sie hier auf.</p>
       </div>
     )
   }
@@ -71,21 +43,30 @@ export function OffeneAufgaben({
   }
 
   return (
-    <div>
+    <div className="offen">
       {groups.map(g => (
-        <div key={g.blattId} className="card" style={groupStyle}>
-          <h3 style={titleStyle}>{g.blattLabel}</h3>
-          <ul style={ulStyle}>
+        <section key={g.blattId} className="card offen-gruppe" aria-label={g.blattLabel}>
+          <h3>
+            {g.blattLabel}
+            <span className="offen-anzahl">{g.items.length} offen</span>
+          </h3>
+          <ul>
             {g.items.map(it => (
-              <li key={it.key} style={liStyle}>
-                <span style={labelStyle}>{it.label}</span>
-                <button type="button" style={goStyle} onClick={() => onGo(it.blattId, it.aufgabeNr)}>
-                  → zur Aufgabe
+              <li key={it.key}>
+                <span className="offen-punkt" aria-hidden="true" />
+                <span className="offen-label">{it.label}</span>
+                <button
+                  type="button"
+                  className="knopf knopf--klein"
+                  aria-label={`Zur Aufgabe: ${g.blattLabel}, ${it.label}`}
+                  onClick={() => onGo(it.blattId, it.aufgabeNr)}
+                >
+                  Zur Aufgabe
                 </button>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       ))}
     </div>
   )

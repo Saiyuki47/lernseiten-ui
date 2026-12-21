@@ -37,3 +37,8 @@ export type {
   QuizBeschriftung,
   BeschriftungSlot,
 } from './types'
+export { Lernstand } from './Lernstand'
+export type { LernstandBlatt, LernstandAufgabe } from './Lernstand'
+export { useUebungsNavigation, useFokusTasten, FokusLeiste, FokusRahmen, FokusKopf, FokusChip, FokusVerweise, TippStufen } from './Fokus'
+export type { FokusEintrag, TippStufe, UebungsStand } from './Fokus'
+export { faelligeKarten } from './karteikartenStand'

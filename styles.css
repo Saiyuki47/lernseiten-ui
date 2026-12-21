@@ -9,153 +9,175 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* Design „Fokus + Lernstand": warmes Papier, ruhiger Akzent (Grün-Petrol),
+   Bernstein für „noch offen". Die alten Variablennamen bleiben, damit die
+   app-eigenen Styles ohne Änderung mitziehen: --blue ist jetzt der Akzent.
+   Alle Textfarben erreichen auf Fläche und Hintergrund mindestens 4,5 : 1. */
 :root {
-  --bg: #0f1117;
-  --bg2: #171b27;
-  --bg3: #1e2235;
-  --border: rgba(255,255,255,0.08);
-  --border2: rgba(255,255,255,0.14);
-  --text: #e8eaf0;
-  --text2: #8b90a8;
-  --text3: #555a72;
-  --blue: #4d9fff;
-  --blue-dim: rgba(77,159,255,0.12);
-  --green: #3ecf8e;
-  --green-dim: rgba(62,207,142,0.12);
-  --amber: #f5a623;
-  --amber-dim: rgba(245,166,35,0.12);
-  --red: #f16063;
-  --red-dim: rgba(241,96,99,0.12);
-  --font-sans: 'Sora', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --bg: #191816;
+  --bg2: #211f1c;
+  --bg3: #2b2925;
+  --border: #3a3732;
+  --border2: #57524a;
+  --text: #ece8df;
+  --text2: #b3ada0;
+  --text3: #9a9486;
+  --blue: #8cc4b0;
+  --blue-dim: rgba(140,196,176,0.14);
+  --green: #86d0a0;
+  --green-dim: rgba(134,208,160,0.13);
+  --amber: #e7b46a;
+  --amber-dim: rgba(231,180,106,0.14);
+  --red: #f19a8f;
+  --red-dim: rgba(241,154,143,0.13);
+  --accent: var(--blue);
+  --accent-dim: var(--blue-dim);
+  --on-accent: #16201c;
+  --offen: var(--amber);
+  /* Fachfarben (Lernfächer-Menü und Punkt im Seitennamen) */
+  --f1: #8cc4b0;
+  --f2: #9db0dc;
+  --f3: #e3a283;
+  --f4: #b9a8e0;
+  --font-sans: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --radius: 10px;
-  --radius-lg: 14px;
+  --radius-lg: 16px;
+  --breite: 1120px;
+  color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --bg: #f5f6fa;
-  --bg2: #ffffff;
-  --bg3: #eaecf4;
-  --border: rgba(0,0,0,0.08);
-  --border2: rgba(0,0,0,0.14);
-  --text: #1a1d2e;
-  --text2: #5a5f7a;
-  --text3: #9096b0;
-  --blue: #1a6fd4;
-  --blue-dim: rgba(26,111,212,0.10);
-  --green: #1a9e63;
-  --green-dim: rgba(26,158,99,0.10);
-  --amber: #c97d08;
-  --amber-dim: rgba(201,125,8,0.10);
-  --red: #d63638;
-  --red-dim: rgba(214,54,56,0.10);
+  --bg: #f4f1ea;
+  --bg2: #fffdf8;
+  --bg3: #ebe6db;
+  --border: #dcd5c7;
+  --border2: #b8ae9b;
+  --text: #23211c;
+  --text2: #5c574d;
+  --text3: #69635a;
+  --blue: #3d6b5b;
+  --blue-dim: rgba(61,107,91,0.12);
+  --green: #2a7347;
+  --green-dim: rgba(42,115,71,0.11);
+  --amber: #9a5b00;
+  --amber-dim: rgba(154,91,0,0.10);
+  --red: #b23a2e;
+  --red-dim: rgba(178,58,46,0.10);
+  --on-accent: #ffffff;
+  --f1: #3d6b5b;
+  --f2: #4a5f8a;
+  --f3: #9a5b3c;
+  --f4: #6b5a8e;
+  color-scheme: light;
 }
 
 body {
   font-family: var(--font-sans);
+  font-size: 16px;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
   line-height: 1.6;
 }
 
-/* HEADER */
+/* HEADER – zwei Zeilen: Seitenname + Werkzeuge, darunter die Bereiche (Tabs) */
 header {
-  border-bottom: 1px solid var(--border);
-  padding: 1.25rem 2rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
   background: var(--bg2);
-  position: sticky;
-  top: 0;
-  z-index: 100;
+  border-bottom: 1px solid var(--border);
 }
-header > :first-child { flex: 1; }
-.theme-toggle {
-  background: none;
-  border: 1px solid var(--border2);
-  border-radius: var(--radius);
-  width: 36px;
-  height: 36px;
+.kopf-zeile {
+  max-width: calc(var(--breite) + 48px);
+  margin: 0 auto;
+  padding: 14px 24px;
+  min-height: 76px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  cursor: pointer;
-  color: var(--text2);
-  transition: background 0.15s, border-color 0.15s;
-  flex-shrink: 0;
+  gap: 10px 16px;
+  flex-wrap: wrap;
 }
-.theme-toggle:hover { background: var(--bg3); border-color: var(--border2); }
-/* Zoom-Auswahl (Seitengröße) — Optik passend zum Theme-Umschalter */
-.zoom-select {
-  background: none;
+.kopf-titel { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kopf-werkzeuge { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.kopf-nav { max-width: calc(var(--breite) + 48px); margin: 0 auto; padding: 0 24px; }
+/* Gemeinsame Optik der Kopf-Bedienelemente (Suche, Lernfächer, Seitengröße, Hell/Dunkel) */
+.kopf-btn, .theme-toggle, .zoom-select, .site-nav-btn {
+  height: 40px;
   border: 1px solid var(--border2);
-  border-radius: var(--radius);
-  height: 36px;
-  padding: 0 0.5rem;
-  color: var(--text2);
-  font-size: 13px;
-  font-family: inherit;
+  border-radius: 12px;
+  background: var(--bg2);
+  color: var(--text);
+  font: 700 15px var(--font-sans);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
   flex-shrink: 0;
 }
-.zoom-select:hover { background: var(--bg3); border-color: var(--border2); }
+.kopf-btn { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; color: var(--text2); }
+.kopf-btn:hover, .theme-toggle:hover, .zoom-select:hover, .site-nav-btn:hover { background: var(--bg3); color: var(--text); }
+.theme-toggle { width: 40px; display: flex; align-items: center; justify-content: center; padding: 0; }
+.zoom-select { padding: 0 8px; }
 .logo {
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
   color: var(--text);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
-.logo span { color: var(--blue); }
-/* Logo ist ein Link zur Startansicht (saubere URL ohne Hash) — Optik wie zuvor */
+.logo span { color: var(--fach, var(--accent)); }
+/* Logo ist ein Link zur Startansicht (saubere URL ohne Hash) */
 a.logo {
   display: block;
   text-decoration: none;
   cursor: pointer;
 }
-a.logo:hover { opacity: 0.85; }
-.subtitle { font-size: 13px; color: var(--text3); font-family: var(--font-mono); }
+a.logo:hover { color: var(--accent); }
+.subtitle { font-size: 13px; color: var(--text2); }
+
+/* Tastenkürzel-Anzeige (z. B. „Strg K", „V") */
+.taste {
+  display: inline-block;
+  font: 700 12px/1.4 var(--font-sans);
+  padding: 1px 6px;
+  border: 1px solid var(--border2);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--bg2);
+  color: var(--text2);
+  white-space: nowrap;
+}
 
 /* LAYOUT */
 .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+/* Breite Ansicht für Übersicht (Lernstand) und Übungsblätter (Fokus) */
+.container--breit { max-width: calc(var(--breite) + 48px); padding: 32px 24px 48px; }
 
-/* TABS */
+/* TABS – Bereiche als Reiter mit Unterstrich */
 .tabs {
   display: flex;
   gap: 4px;
-  margin-bottom: 2rem;
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 4px;
-  flex-wrap: wrap;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-/* Breite nach Inhalt (statt gleich breit mit min-width): so passen auch 7–8 Tabs
-   (Datenbanksysteme, Gitarren-Labels) in die 900px-Spalte; den Restplatz
-   verteilt flex-grow gleichmäßig, das ergibt den sichtbaren Seitenabstand. */
+.tabs::-webkit-scrollbar { display: none; }
+.container > .tabs { margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
 .tab {
-  flex: 1 1 auto;
-  padding: 8px;
+  flex: none;
+  height: 52px;
+  padding: 0 14px;
   white-space: nowrap;
-  font-size: 13px;
-  font-family: var(--font-sans);
-  font-weight: 500;
+  font: 700 15px var(--font-sans);
   border: none;
-  border-radius: 7px;
+  border-radius: 0;
   background: transparent;
   color: var(--text2);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: color 0.15s, box-shadow 0.15s;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  gap: 8px;
+  box-shadow: inset 0 -3px 0 transparent;
 }
-.tab:hover { color: var(--text); background: var(--bg3); }
-.tab.active { background: var(--blue-dim); color: var(--blue); }
+.tab:hover { color: var(--text); box-shadow: inset 0 -3px 0 var(--border2); }
+.tab.active { color: var(--text); box-shadow: inset 0 -3px 0 var(--accent); }
 
 /* SECTION HEADER */
 .section-header { margin-bottom: 1.5rem; }
@@ -174,49 +196,83 @@ a.logo:hover { opacity: 0.85; }
   border-radius: var(--radius-lg);
   padding: 1.25rem 1.5rem;
   margin-bottom: 1rem;
-  transition: border-color 0.2s;
 }
-.card:hover { border-color: var(--border2); }
 
 /* BADGES */
 .badge-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
 .badge {
-  font-size: 11px;
-  font-weight: 500;
-  font-family: var(--font-mono);
-  padding: 2px 8px;
-  border-radius: 5px;
-  letter-spacing: 0.03em;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
 }
-.badge-pv { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(77,159,255,0.25); }
-.badge-nw { background: var(--green-dim); color: var(--green); border: 1px solid rgba(62,207,142,0.25); }
+.badge-pv { background: var(--blue-dim); color: var(--blue); }
+.badge-nw { background: var(--green-dim); color: var(--green); }
 .badge-easy { background: var(--green-dim); color: var(--green); }
 .badge-med { background: var(--amber-dim); color: var(--amber); }
 .badge-hard { background: var(--red-dim); color: var(--red); }
 
 /* QUESTION */
-.q-title { display: block; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
-.q-text { font-size: 13px; color: var(--text2); margin-bottom: 14px; line-height: 1.7; }
+.q-title { display: block; font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.q-text { font-size: 15px; color: var(--text2); margin-bottom: 14px; line-height: 1.6; }
 
-/* TOGGLE BUTTON – einheitliche Übungsblatt-Knöpfe (Tipp/Lösung/Verstanden) */
+/* KNÖPFE – Grundform aller neuen Bedienelemente (.knopf, .knopf--primaer) */
+.knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  background: var(--bg2);
+  color: var(--text);
+  font: 700 15px var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.knopf:hover { background: var(--bg3); }
+.knopf:disabled { opacity: 0.45; cursor: default; }
+.knopf--primaer { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.knopf--primaer:hover { background: var(--accent); filter: brightness(1.08); }
+.knopf--primaer .taste { background: transparent; color: var(--on-accent); border-color: var(--on-accent); }
+.knopf--rand { border-color: var(--accent); background: transparent; color: var(--accent); }
+.knopf--rand:hover { background: var(--accent-dim); }
+.knopf--klein { min-height: 36px; padding: 0 12px; font-size: 14px; }
+.auswahl {
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  background: var(--bg2);
+  color: var(--text);
+  font: 700 15px var(--font-sans);
+  cursor: pointer;
+  max-width: 100%;
+}
+.auswahl:hover { background: var(--bg3); }
+
+/* TOGGLE BUTTON – Übungsblatt-Knöpfe (Tipp/Lösung/Verstanden) */
 .toggle-btn {
-  font-size: 12px;
-  font-family: var(--font-mono);
-  padding: 5px 12px;
+  font: 700 14px var(--font-sans);
+  min-height: 36px;
+  padding: 0 14px;
   margin: 0 6px 6px 0;
   border: 1px solid var(--border2);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text2);
+  border-radius: 10px;
+  background: var(--bg2);
+  color: var(--text);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-.toggle-btn:hover { background: var(--bg3); color: var(--text); }
-/* Tipp-Knopf: grün umrandet (wie in Datenbanksysteme) */
-.toggle-btn--hint { border-color: var(--green); color: var(--green); }
-.toggle-btn--hint:hover { background: var(--green-dim); color: var(--green); }
-/* „Verstanden"-Zustand: grün */
-.toggle-btn.done { border-color: var(--green); color: var(--green); }
+.toggle-btn:hover { background: var(--bg3); }
+/* Tipp-Knopf: Akzent-Rand */
+.toggle-btn--hint { border-color: var(--accent); color: var(--accent); background: transparent; }
+.toggle-btn--hint:hover { background: var(--accent-dim); color: var(--accent); }
+/* „Verstanden"-Zustand: Akzent gefüllt */
+.toggle-btn.done { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 /* Tipp-Bereich steht in eigener Zeile über Lösung/Verstanden */
 .ub-hints-section { margin: 10px 0; }
 
@@ -251,7 +307,7 @@ a.logo:hover { opacity: 0.85; }
   line-height: 1.7;
   margin-bottom: 1.25rem;
 }
-.quiz-num { font-family: var(--font-mono); font-size: 12px; color: var(--text3); margin-bottom: 8px; }
+.quiz-num { font-family: var(--font-sans); font-size: 12px; color: var(--text3); margin-bottom: 8px; }
 .options { display: flex; flex-direction: column; gap: 8px; }
 .opt-btn {
   text-align: left;
@@ -261,7 +317,7 @@ a.logo:hover { opacity: 0.85; }
   background: var(--bg3);
   color: var(--text);
   cursor: pointer;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 13px;
   line-height: 1.5;
   transition: all 0.15s;
@@ -286,7 +342,7 @@ a.logo:hover { opacity: 0.85; }
   align-items: center;
   margin-top: 1.5rem;
 }
-.score-pill { font-size: 13px; font-family: var(--font-mono); color: var(--text3); }
+.score-pill { font-size: 13px; font-family: var(--font-sans); color: var(--text3); }
 .nav-btn {
   padding: 8px 20px;
   font-size: 13px;
@@ -303,7 +359,7 @@ a.logo:hover { opacity: 0.85; }
 .nav-btn:disabled { opacity: 0.3; cursor: default; }
 
 .result-box { text-align: center; padding: 2rem 0; }
-.result-score { font-size: 48px; font-weight: 600; color: var(--blue); font-family: var(--font-mono); margin-bottom: 8px; }
+.result-score { font-size: 48px; font-weight: 600; color: var(--blue); font-family: var(--font-sans); margin-bottom: 8px; }
 .result-label { font-size: 15px; color: var(--text2); margin-bottom: 1.5rem; }
 
 
@@ -324,7 +380,7 @@ a.logo:hover { opacity: 0.85; }
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-.quiz-stat-num { font-family: var(--font-mono); font-size: 18px; font-weight: 600; color: var(--text); }
+.quiz-stat-num { font-family: var(--font-sans); font-size: 18px; font-weight: 600; color: var(--text); }
 .quiz-stat-label { font-size: 11px; color: var(--text3); text-align: center; }
 
 /* QUIZ – Hinweistext, Mehrfachauswahl, Prüfen-Button */
@@ -353,7 +409,7 @@ a.logo:hover { opacity: 0.85; }
 .quiz-feedback-correct { color: var(--text); font-weight: 500; margin-bottom: 4px; }
 .quiz-feedback-exp { color: var(--text2); margin-top: 6px; }
 .quiz-feedback-list { list-style: none; margin: 4px 0 6px; padding: 0; }
-.quiz-feedback-list li { font-family: var(--font-mono); font-size: 12.5px; color: var(--text2); padding: 1px 0; }
+.quiz-feedback-list li { font-family: var(--font-sans); font-size: 12.5px; color: var(--text2); padding: 1px 0; }
 .quiz-feedback-list strong { color: var(--text); }
 
 /* QUIZ – Zuordnung (Drag & Drop) */
@@ -375,7 +431,7 @@ a.logo:hover { opacity: 0.85; }
   border-radius: var(--radius);
   background: var(--bg2);
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 12.5px;
   cursor: grab;
   transition: all 0.15s;
@@ -403,7 +459,7 @@ a.logo:hover { opacity: 0.85; }
   border-radius: var(--radius);
   background: var(--bg);
   color: var(--text3);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 12.5px;
   text-align: center;
   cursor: pointer;
@@ -468,7 +524,7 @@ a.logo:hover { opacity: 0.85; }
   display: flex; align-items: center; justify-content: center;
   border-radius: 50%;
   background: var(--bg);
-  font-family: var(--font-mono); font-size: 12px; color: var(--text2);
+  font-family: var(--font-sans); font-size: 12px; color: var(--text2);
 }
 .reihenfolge-text { flex: 1; font-size: 13px; color: var(--text); }
 .reihenfolge-arrows { display: flex; flex-direction: column; gap: 2px; }
@@ -505,7 +561,7 @@ a.logo:hover { opacity: 0.85; }
   flex: 1; padding: 10px 14px;
   border: 1px solid var(--border2); border-radius: var(--radius);
   background: var(--bg3); color: var(--text);
-  font-family: var(--font-mono); font-size: 14px;
+  font-family: var(--font-sans); font-size: 14px;
 }
 .eingabe-input:focus { outline: none; border-color: var(--blue); }
 .eingabe-input:disabled { opacity: 0.7; }
@@ -557,7 +613,7 @@ a.logo:hover { opacity: 0.85; }
 .hilf-fs-switch{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.9rem}
 .hilf-fs-tab{padding:.4rem .85rem;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);cursor:pointer;font-size:.9rem;font-weight:600}
 .hilf-fs-tab:hover{border-color:var(--blue)}
-.hilf-fs-tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.hilf-fs-tab.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media print{.hilf-fs-switch{display:none!important}}
 
 /* ============================================================================
@@ -565,18 +621,18 @@ a.logo:hover { opacity: 0.85; }
    Übersicht.md des Repos. Typografie für Überschriften, Listen, Links, Code,
    Zitate und Tabellen (der Reset oben nimmt allen Elementen Margin/Padding).
    ============================================================================ */
-.uebersicht { font-size: 14px; line-height: 1.7; }
+.uebersicht { font-size: 16px; line-height: 1.65; }
 .uebersicht > div > :first-child { margin-top: 0; }
 .uebersicht > div > :last-child { margin-bottom: 0; }
-.uebersicht h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 0.75rem; }
+.uebersicht h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 0.75rem; }
 .uebersicht h2 {
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
   margin: 1.75rem 0 0.6rem;
   padding-bottom: 0.35rem;
   border-bottom: 1px solid var(--border);
 }
-.uebersicht h3 { font-size: 15px; font-weight: 600; margin: 1.25rem 0 0.4rem; }
+.uebersicht h3 { font-size: 17px; font-weight: 700; margin: 1.25rem 0 0.4rem; }
 .uebersicht p,
 .uebersicht ul,
 .uebersicht ol,
@@ -586,9 +642,9 @@ a.logo:hover { opacity: 0.85; }
 .uebersicht ul, .uebersicht ol { padding-left: 1.4rem; }
 .uebersicht li + li { margin-top: 0.25rem; }
 .uebersicht li > ul, .uebersicht li > ol { margin: 0.25rem 0 0; }
-.uebersicht strong { font-weight: 600; }
-.uebersicht a { color: var(--blue); text-decoration: none; }
-.uebersicht a:hover { text-decoration: underline; }
+.uebersicht strong { font-weight: 700; }
+.uebersicht a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.uebersicht a:hover { color: var(--text); }
 .uebersicht code {
   font-family: var(--font-mono);
   font-size: 0.88em;
@@ -630,13 +686,21 @@ a.logo:hover { opacity: 0.85; }
 .theme-toggle:focus-visible,
 .zoom-select:focus-visible,
 .site-nav-btn:focus-visible,
+.kopf-btn:focus-visible,
+.knopf:focus-visible,
+.auswahl:focus-visible,
 .lsref-nav a:focus-visible,
 .lsref-bsp>summary:focus-visible,
-.uebersicht a:focus-visible {
-  outline: 2px solid var(--blue);
+.uebersicht a:focus-visible,
+.ls a:focus-visible,
+.fk a:focus-visible,
+.fk-seg:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 6px;
 }
+.knopf:focus-visible, .auswahl:focus-visible, .kopf-btn:focus-visible, .theme-toggle:focus-visible,
+.zoom-select:focus-visible, .site-nav-btn:focus-visible { border-radius: 12px; }
 
 
 /* =====================================================================
@@ -662,19 +726,18 @@ a.logo:hover { opacity: 0.85; }
 .cm { color: var(--text3); font-style: italic; }
 .filter-row { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; }
 .filter-btn {
-  padding: 5px 14px;
-  font-size: 12px;
-  font-family: var(--font-sans);
-  font-weight: 500;
+  min-height: 34px;
+  padding: 0 14px;
+  font: 700 14px var(--font-sans);
   border: 1px solid var(--border2);
-  border-radius: 6px;
-  background: transparent;
+  border-radius: 999px;
+  background: var(--bg2);
   color: var(--text2);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 .filter-btn:hover { background: var(--bg3); color: var(--text); }
-.filter-btn.on { background: var(--blue-dim); color: var(--blue); border-color: rgba(77,159,255,0.3); }
+.filter-btn.on { background: var(--accent-dim); color: var(--text); border-color: var(--accent); }
 .schema-wrap { overflow-x: auto; }
 .schema-table {
   width: 100%;
@@ -749,7 +812,7 @@ a.logo:hover { opacity: 0.85; }
 .schema-db-badge {
   font-size: 10px;
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   padding: 2px 6px;
   border-radius: 4px;
   letter-spacing: 0.04em;
@@ -784,7 +847,7 @@ a.logo:hover { opacity: 0.85; }
 .ub-badge {
   font-size: 11px;
   font-weight: 600;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   padding: 2px 8px;
   border-radius: 5px;
   background: var(--blue-dim);
@@ -808,7 +871,7 @@ a.logo:hover { opacity: 0.85; }
 }
 .ub-task-nr {
   font-size: 11px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   color: var(--text3);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -821,7 +884,7 @@ a.logo:hover { opacity: 0.85; }
 }
 .ub-tables-label {
   font-size: 11px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   color: var(--text3);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -839,7 +902,7 @@ a.logo:hover { opacity: 0.85; }
   border-radius: 6px;
   padding: 5px 10px;
   font-size: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-weight: 600;
   color: var(--text2);
   cursor: pointer;
@@ -891,7 +954,7 @@ a.logo:hover { opacity: 0.85; }
 }
 .ub-result-label {
   font-size: 11px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   color: var(--text3);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -900,7 +963,7 @@ a.logo:hover { opacity: 0.85; }
 .ub-result-table th { color: var(--blue); }
 .ub-result-count {
   font-size: 11px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   color: var(--text3);
   margin-top: 6px;
 }
@@ -942,3 +1005,200 @@ a.logo:hover { opacity: 0.85; }
   white-space: pre-wrap;
   line-height: 1.6;
 }
+
+/* ============================================================================
+   FACHFARBE – Punkt im Seitennamen und Marke im Lernfächer-Menü (data-fach)
+   ============================================================================ */
+[data-fach="algebraische"] { --fach: var(--f1); }
+[data-fach="mathe"] { --fach: var(--f2); }
+[data-fach="bwl"] { --fach: var(--f3); }
+[data-fach="datenbanken"] { --fach: var(--f4); }
+
+/* Kopf auf schmalen Bildschirmen: Werkzeuge rutschen unter den Seitennamen */
+@media (max-width: 760px) {
+  .kopf-zeile { padding: 12px 16px; gap: 10px; }
+  .kopf-nav { padding: 0 8px; }
+  .kopf-btn .taste { display: none; }
+  .tab { height: 46px; padding: 0 10px; font-size: 14px; }
+  .container--breit { padding: 24px 16px 40px; }
+}
+@media (max-width: 420px) {
+  .logo { font-size: 17px; }
+  .kopf-werkzeuge { gap: 8px; }
+  .kopf-btn { padding: 0 10px; }
+  /* Suche nur als Lupe, damit alle Werkzeuge in eine Zeile passen */
+  .kopf-btn-text { display: none; }
+}
+
+/* ============================================================================
+   LERNSTAND – Übersicht-Tab (<Lernstand>)
+   ============================================================================ */
+.ls { display: flex; flex-direction: column; gap: 22px; }
+.ls .card { margin: 0; }
+.ls-kopf h1 { font-size: 30px; line-height: 1.15; font-weight: 700; }
+.ls-kopf p { margin-top: 4px; font-size: 14px; color: var(--text2); }
+.ls-raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.ls-breit { grid-column: span 2; }
+.ls-kick { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2); }
+.ls-leise { font-size: 14px; color: var(--text2); }
+.ls-rechts { margin-left: auto; }
+.ls a:not(.knopf):not(.ls-zeile) { color: var(--accent); font-weight: 700; font-size: 14px; }
+.ls a:not(.knopf):not(.ls-zeile):hover { color: var(--text); }
+.ls-held { display: flex; align-items: center; gap: 24px; padding: 24px 28px; align-self: stretch; }
+.ls-held-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ls-wo { font-size: 15px; font-weight: 700; color: var(--accent); }
+.ls-held h2 { font-size: 28px; line-height: 1.2; font-weight: 700; }
+.ls-meta { font-size: 15px; color: var(--text2); }
+.ls-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.ls-mini { flex: none; width: 210px; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 12px; background: var(--bg); }
+.ls-mini-striche { display: flex; flex-wrap: wrap; gap: 5px; }
+.ls-mini-striche span { width: 16px; height: 10px; border-radius: 5px; background: var(--bg3); box-shadow: inset 0 0 0 1px var(--border2); }
+.ls-mini-striche span.ok { background: var(--accent); box-shadow: none; }
+.ls-mini-striche span.jetzt { background: var(--bg2); box-shadow: inset 0 0 0 2px var(--offen); }
+.ls-gesamt { display: flex; flex-direction: column; gap: 14px; padding: 24px; align-self: stretch; }
+.ls-ring { display: flex; align-items: center; gap: 16px; }
+.ls-ring svg { flex: none; }
+.ls-ring-pct { font: 700 17px var(--font-sans); fill: var(--text); }
+.ls-zahl { font-size: 26px; line-height: 1.1; font-weight: 700; }
+.ls-serie { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); font-size: 14px; }
+.ls-serie svg { flex: none; color: var(--accent); }
+.ls-blaetter { display: flex; flex-direction: column; padding: 20px 24px; }
+.ls-blaetter-kopf { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.ls-blaetter-kopf h2 { font-size: 20px; font-weight: 700; }
+.ls-zeile {
+  display: grid;
+  grid-template-columns: var(--ls-label, 76px) minmax(0, 1fr) 150px 60px;
+  align-items: center;
+  gap: 14px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 14px;
+}
+.ls-zeile:hover { background: var(--bg3); }
+.ls-zeile > b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ls-zeile--lang > b { grid-column: span 2; }
+.ls-zeile:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ls-thema { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text2); }
+.ls-balken { height: 8px; border-radius: 4px; background: var(--bg3); overflow: hidden; }
+.ls-balken > span { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.ls-wert { text-align: right; font-weight: 700; white-space: nowrap; }
+.ls-fuss { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--border); }
+.ls-kacheln { display: flex; flex-direction: column; gap: 16px; }
+.ls-kachel { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; }
+.ls-kachel-zahl { display: flex; align-items: baseline; gap: 12px; }
+.ls-kachel-zahl > span:first-child { font-size: 40px; line-height: 1; font-weight: 700; color: var(--accent); }
+.ls-kachel-zahl--offen > span:first-child { color: var(--offen); }
+.ls-kachel-zahl .ls-leise { line-height: 1.4; }
+.ls-kachel .knopf { align-self: flex-start; margin-top: 4px; }
+.ls-ueber { padding: 22px 28px; display: flex; flex-direction: column; gap: 10px; }
+.ls-ueber .uebersicht h1 { font-size: 20px; }
+@media (max-width: 900px) {
+  .ls-raster { grid-template-columns: minmax(0, 1fr); }
+  .ls-breit { grid-column: auto; }
+  .ls-kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ls-held { flex-direction: column; align-items: stretch; padding: 20px; }
+  .ls-held h2 { font-size: 23px; }
+  .ls-mini { width: auto; }
+  .ls-zeile { grid-template-columns: var(--ls-label, 64px) minmax(0, 1fr) 52px; gap: 10px; }
+  .ls-balken { display: none; }
+  .ls-blaetter, .ls-ueber { padding: 18px 16px; }
+}
+
+/* ============================================================================
+   FOKUS – Übungsblätter: eine Aufgabe nach der anderen (<FokusLeiste>, <FokusRahmen>)
+   ============================================================================ */
+.fk-leiste { display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; margin-bottom: 28px; border-bottom: 1px solid var(--border); }
+.fk-leiste-zeile { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
+.fk-stand { display: flex; align-items: baseline; gap: 4px 14px; flex-wrap: wrap; margin-left: auto; }
+.fk-luecke { flex: 1; }
+.fk-pos { font-size: 14px; color: var(--text2); white-space: nowrap; }
+.fk-segs { display: flex; flex-wrap: wrap; gap: 4px; }
+.fk-seg { width: 30px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 3px 0; border: 0; border-radius: 6px; background: none; color: var(--text2); font: 700 12px var(--font-sans); cursor: pointer; }
+.fk-seg:hover { color: var(--text); }
+.fk-strich { width: 28px; height: 10px; border-radius: 5px; background: var(--bg3); box-shadow: inset 0 0 0 1px var(--border2); }
+.fk-seg.ok .fk-strich { background: var(--accent); box-shadow: none; }
+.fk-seg[aria-current] { color: var(--text); }
+.fk-seg[aria-current] .fk-strich { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+.fk-zaehler { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.fk { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.fk .card { margin: 0; }
+.fk-info { font-size: 14px; line-height: 1.5; color: var(--text2); }
+.fk-info a { color: var(--accent); font-weight: 700; white-space: nowrap; }
+.fk-info a:hover { color: var(--text); }
+.fk-kopf { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fk-nr { font-size: 15px; font-weight: 700; color: var(--accent); }
+.fk-chip { padding: 2px 10px; border-radius: 999px; font-size: 13px; background: var(--bg3); }
+.fk-chip--akzent { background: var(--accent-dim); }
+.fk-status { margin-left: auto; display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text2); }
+.fk-status::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--offen); }
+.fk-status.ok::before { background: var(--accent); }
+.fk-titel { font-size: clamp(26px, 3vw, 38px); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
+.fk-text { font-size: 19px; line-height: 1.55; }
+/* Textblöcke der Fächer (z. B. .math-block mit festen 13–14px) übernehmen in
+   der Fokus-Ansicht die größere Schrift ihres Bereichs. */
+.fk .fk-text .math-block, .fk .fk-text .sub-text { font-size: inherit; line-height: inherit; font-family: var(--font-sans); }
+.fk .fk-tipp-inhalt .math-block, .fk .fk-loesung .math-block { font-size: inherit; line-height: 1.65; font-family: var(--font-sans); }
+.fk-karte { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px; }
+.fk-tipps { display: flex; flex-direction: column; gap: 12px; }
+.fk-tipp { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; }
+.fk-tipp-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 700; color: var(--accent); }
+.fk-punkte { display: flex; gap: 5px; flex: none; }
+.fk-punkte span { width: 8px; height: 8px; border-radius: 50%; background: var(--border2); }
+.fk-punkte span.an { background: var(--accent); }
+.fk-tipp-inhalt { font-size: 16px; line-height: 1.6; }
+.fk-tipp-knopf { align-self: flex-start; }
+.fk-loesung { padding: 18px 20px; background: var(--bg2); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 16px; }
+.fk-loesung-titel { margin-bottom: 8px; font-size: 14px; font-weight: 700; color: var(--accent); }
+.fk-aktionen { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 18px; border-top: 1px solid var(--border); }
+.fk-aktionen .knopf { min-height: 46px; }
+.fk-tasten { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text2); }
+.fk-breit { max-width: 900px; margin: 0 auto; }
+@media (max-width: 700px) {
+  .fk-aktionen > .fk-luecke { display: none; }
+  .fk-aktionen .knopf { flex: 1 1 40%; }
+  .fk-text { font-size: 17px; }
+}
+@media (max-width: 700px), (hover: none) {
+  .fk-tasten { display: none; }
+}
+
+/* OFFENE AUFGABEN – Liste in der Ansicht „Noch offen" (<OffeneAufgaben>) */
+.offen { display: flex; flex-direction: column; gap: 16px; }
+.offen-gruppe { margin: 0; padding: 18px 22px; }
+.offen-gruppe h3 { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; font-size: 17px; font-weight: 700; }
+.offen-anzahl { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--offen); white-space: nowrap; }
+.offen-gruppe ul { list-style: none; display: flex; flex-direction: column; }
+.offen-gruppe li { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--border); }
+.offen-punkt { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--offen); }
+.offen-label { flex: 1; min-width: 0; font-size: 15px; }
+.offen-leer { text-align: center; padding: 28px 20px; color: var(--text2); }
+.offen-leer-titel { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+
+/* Fokus – Zusatzteile: Referenz-Links, Blatt-Hinweis, Zwischenüberschriften */
+.fk-meta { font-size: 14px; color: var(--text2); }
+.fk-refs { display: flex; flex-wrap: wrap; gap: 6px; }
+.fk-ref { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--border2); border-radius: 999px; color: var(--text); font-size: 14px; text-decoration: none; }
+.fk-ref:hover { border-color: var(--accent); color: var(--accent); }
+.fk-ref svg { flex: none; color: var(--accent); }
+.fk-hinweis > summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--text2); }
+.fk-hinweis[open] > summary { margin-bottom: 8px; }
+.fk-gruppe { margin-top: 4px; font-size: 14px; font-weight: 700; color: var(--text2); }
+/* Absätze und Listen in Tipps und Lösungen (Inhalte der Fächer) */
+.fk-tipp-inhalt p, .fk-loesung p { margin: 0 0 10px; }
+.fk-tipp-inhalt p:last-child, .fk-loesung p:last-child { margin-bottom: 0; }
+.fk-tipp-inhalt :is(ul, ol), .fk-loesung :is(ul, ol) { margin: 6px 0 10px; padding-left: 22px; }
+.fk-tipp-inhalt li, .fk-loesung li { margin-bottom: 4px; }
+/* Wichtiger Hinweis zum Blatt (z. B. „keine offiziellen Lösungen") */
+.fk-warnung { margin-top: 12px; padding: 10px 14px; border: 1px solid var(--red); border-left-width: 4px; border-radius: 12px; background: var(--red-dim); color: var(--text); font-size: 14px; font-weight: 600; line-height: 1.5; }
+.fk-info > p:not(.fk-warnung) { margin-top: 6px; }
+/* Gestapelte Brüche (KaTeX) in Rechenwegen: etwas Luft zwischen den Zeilen */
+.fk :is(.fk-text, .fk-tipp-inhalt, .fk-loesung) .katex .base { margin-block: 3px; }
+/* Vorformatierte Lösungen (z. B. ausgerichtete Rechnungen) in Monospace */
+.fk-loesung pre { margin: 0; white-space: pre-wrap; font: 15px/1.7 var(--font-mono); color: var(--text); }
+.fk-loesung img { display: block; max-width: 100%; height: auto; margin-top: 12px; border-radius: 10px; border: 1px solid var(--border); }
+.fk-zeilen { white-space: pre-line; }
